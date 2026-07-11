@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Упражнения — Liquid Glass</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --glass-bg: rgba(30,30,35,0.6);
+  --glass-bg-hover: rgba(40,40,48,0.7);
+  --glass-border: rgba(255,255,255,0.1);
+  --glass-inset: rgba(255,255,255,0.05);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  --glass-shadow-lg: 0 16px 64px rgba(0,0,0,0.4);
+  --blur: 24px;
+  --blur-heavy: 48px;
+  --accent: #0A84FF;
+  --accent-soft: rgba(10,132,255,0.15);
+  --accent-glow: rgba(10,132,255,0.3);
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1A6;
+  --text-tertiary: #636366;
+  --bg-gradient-1: #0D0D12;
+  --bg-gradient-2: #12101A;
+  --bg-gradient-3: #0A1210;
+  --input-bg: rgba(255,255,255,0.06);
+  --input-bg-focus: rgba(255,255,255,0.1);
+  --card-img-bg: #1C1C1E;
+  --modal-overlay: rgba(0,0,0,0.6);
+  --modal-bg: rgba(28,28,32,0.85);
+  --toggle-bg: rgba(255,255,255,0.08);
+  --tag-equipment-bg: rgba(10,132,255,0.15);
+  --tag-equipment-text: #409CFF;
+  --tag-target-bg: rgba(48,209,88,0.15);
+  --tag-target-text: #30D158;
+  --tag-category-bg: rgba(175,82,222,0.15);
+  --tag-category-text: #BF5AF2;
+  --footer-text: #48484A;
+  --empty-icon-opacity: 0.25;
+  --page-btn-disabled: 0.3;
+  --close-btn-bg: rgba(255,255,255,0.12);
+  --close-btn-hover: rgba(255,255,255,0.2);
+}
+
+html.light {
+  --glass-bg: rgba(255,255,255,0.45);
+  --glass-bg-hover: rgba(255,255,255,0.6);
+  --glass-border: rgba(255,255,255,0.55);
+  --glass-inset: rgba(255,255,255,0.3);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  --glass-shadow-lg: 0 16px 64px rgba(0,0,0,0.12);
+  --accent: #007AFF;
+  --accent-soft: rgba(0,122,255,0.12);
+  --accent-glow: rgba(0,122,255,0.25);
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --text-tertiary: #AEAEB2;
+  --bg-gradient-1: #E8F0FE;
+  --bg-gradient-2: #F5E6FF;
+  --bg-gradient-3: #E6F7F0;
+  --input-bg: rgba(0,0,0,0.04);
+  --input-bg-focus: rgba(0,0,0,0.07);
+  --card-img-bg: #f0f0f0;
+  --modal-overlay: rgba(0,0,0,0.4);
+  --modal-bg: rgba(255,255,255,0.8);
+  --toggle-bg: rgba(0,0,0,0.05);
+  --tag-equipment-bg: rgba(0,122,255,0.1);
+  --tag-equipment-text: #0066CC;
+  --tag-target-bg: rgba(52,199,89,0.1);
+  --tag-target-text: #248A3D;
+  --tag-category-bg: rgba(175,82,222,0.1);
+  --tag-category-text: #8944AB;
+  --footer-text: #AEAEB2;
+  --empty-icon-opacity: 0.3;
+  --page-btn-disabled: 0.4;
+  --close-btn-bg: rgba(255,255,255,0.7);
+  --close-btn-hover: rgba(255,255,255,0.9);
+}
+
+:root {
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+html.light {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+  background-attachment: fixed;
+}
+
+/* ─── Ambient background orbs ─── */
+.ambient {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+html.light .ambient .orb { opacity: 0.4; }
+html:not(.light) .ambient .orb { opacity: 0.2; }
+.ambient .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.ambient .orb:nth-child(1) { width:600px;height:600px;top:-10%;left:-5%;background:#B8D4FE;animation-delay:0s; }
+.ambient .orb:nth-child(2) { width:500px;height:500px;top:30%;right:-10%;background:#E8C8F8;animation-delay:-7s; }
+.ambient .orb:nth-child(3) { width:450px;height:450px;bottom:-5%;left:20%;background:#C2F0D9;animation-delay:-14s; }
+
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(40px,-30px) scale(1.05); }
+  66% { transform: translate(-20px,40px) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient .orb { animation: none; }
+}
+
+/* ─── Layout shell ─── */
+.shell {
+  position: relative; z-index: 1;
+  max-width: 1400px; margin: 0 auto; padding: 0 24px 40px;
+}
+
+/* ─── Hero ─── */
+.hero {
+  text-align: center;
+  padding: 24px 0 12px;
+}
+.hero h1 {
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero .subtitle {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* ─── Stats ribbon ─── */
+.stats-ribbon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.stat-chip {
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--glass-shadow);
+}
+.stat-chip .num {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+/* ─── Search & Filter Bar ─── */
+.filter-bar {
+  z-index: 100;
+  backdrop-filter: blur(var(--blur-heavy));
+  -webkit-backdrop-filter: blur(var(--blur-heavy));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 8px;
+  box-shadow: var(--glass-shadow-lg), 0 0 0 1px var(--glass-inset) inset;
+  margin-bottom: 20px;
+}
+.filter-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+.search-box svg {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; color: var(--text-tertiary); pointer-events: none;
+}
+.search-box input {
+  width: 100%;
+  padding: 14px 16px 14px 48px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--input-bg);
+  font-size: 16px;
+  font-family: var(--font);
+  color: var(--text-primary);
+  outline: none;
+  transition: background var(--transition);
+}
+.search-box input::placeholder { color: var(--text-tertiary); }
+.search-box input:focus { background: var(--input-bg-focus); }
+
+.filter-select {
+  position: relative;
+}
+.filters-scroll {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+.filter-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 14px 40px 14px 16px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--input-bg);
+  font-size: 14px;
+  font-family: var(--font);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: background var(--transition);
+  min-width: 140px;
+}
+.filter-select select:focus { background: var(--input-bg-focus); }
+.filter-select select option {
+  background: #1C1C1E;
+  color: #F5F5F7;
+  padding: 8px;
+}
+html.light .filter-select select option {
+  background: #FFFFFF;
+  color: #1D1D1F;
+}
+.filter-select::after {
+  content: '';
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 5px solid var(--text-secondary);
+  pointer-events: none;
+}
+
+.active-filters {
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 0;
+  flex-wrap: wrap;
+}
+.active-filters:empty { display: none; padding: 0; }
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: none;
+}
+.filter-tag:hover { background: var(--accent-glow); }
+.filter-tag svg { width: 14px; height: 14px; }
+
+/* ─── Results info ─── */
+.results-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+.results-count {
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.results-count strong { color: var(--text-primary); }
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--toggle-bg);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+.view-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  transition: all var(--transition);
+}
+.view-btn.active {
+  background: var(--glass-bg-hover);
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.view-btn svg { width: 18px; height: 18px; display: block; }
+
+/* ─── Exercise Grid ─── */
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.exercise-grid.list-view {
+  grid-template-columns: 1fr;
+}
+
+/* ─── Exercise Card ─── */
+.exercise-card {
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+  animation: cardIn 0.5s ease backwards;
+}
+.exercise-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: var(--glass-shadow-lg);
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border);
+}
+.exercise-card:active { transform: translateY(-2px) scale(1.005); }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--card-img-bg);
+  overflow: hidden;
+}
+.card-media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.exercise-card:hover .card-media img { transform: scale(1.05); }
+
+.card-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--close-btn-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--accent);
+}
+
+.card-body {
+  padding: 16px 20px 20px;
+}
+.card-body h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-meta span {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.card-meta svg { width: 14px; height: 14px; color: var(--text-tertiary); }
+
+/* List view card override */
+.exercise-grid.list-view .exercise-card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  border-radius: var(--radius-md);
+}
+.exercise-grid.list-view .card-media {
+  aspect-ratio: 1;
+  height: 120px;
+}
+.exercise-grid.list-view .card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ─── Loading state ─── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 20px;
+  gap: 20px;
+}
+.loading-spinner {
+  width: 48px; height: 48px;
+  border: 3px solid rgba(0,122,255,0.15);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-state p {
+  font-size: 16px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ─── Empty state ─── */
+.empty-state {
+  text-align: center;
+  padding: 100px 20px;
+}
+.empty-state .empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: var(--empty-icon-opacity);
+}
+.empty-state h3 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.empty-state p {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+/* ─── Modal ─── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--modal-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal {
+  backdrop-filter: blur(var(--blur-heavy));
+  -webkit-backdrop-filter: blur(var(--blur-heavy));
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow-lg), 0 0 0 1px var(--glass-inset) inset;
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.modal-overlay.open .modal {
+  transform: scale(1) translateY(0);
+}
+.modal-header {
+  position: relative;
+  aspect-ratio: 16/9;
+  max-height: 280px;
+  background: var(--card-img-bg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.modal-header img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  background: var(--card-img-bg);
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--close-btn-bg);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.modal-close:hover { background: var(--close-btn-hover); transform: scale(1.08); }
+.modal-close svg { width: 18px; height: 18px; color: var(--text-primary); }
+
+.modal-content {
+  padding: 28px 32px 32px;
+  overflow-y: auto;
+}
+.modal-content h2 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+.modal-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.modal-tag {
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+}
+.modal-tag.equipment { background: var(--tag-equipment-bg); color: var(--tag-equipment-text); }
+.modal-tag.target { background: var(--tag-target-bg); color: var(--tag-target-text); }
+.modal-tag.category { background: var(--tag-category-bg); color: var(--tag-category-text); }
+
+.lang-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.lang-tab {
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+.lang-tab.active {
+  background: var(--accent);
+  color: white;
+}
+.lang-tab:hover:not(.active) { background: var(--input-bg-focus); }
+
+.instructions-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+}
+.instructions-text ol {
+  padding-left: 20px;
+}
+.instructions-text li {
+  margin-bottom: 8px;
+}
+.instructions-text li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ─── Pagination ─── */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: var(--glass-shadow);
+}
+.page-btn:hover { background: var(--glass-bg-hover); transform: translateY(-1px); }
+.page-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.page-btn:disabled {
+  opacity: var(--page-btn-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+.page-btn svg { width: 16px; height: 16px; }
+
+/* ─── Footer ─── */
+.app-footer {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--footer-text);
+  font-size: 13px;
+}
+.app-footer a { color: var(--accent); text-decoration: none; }
+
+/* ─── Theme Toggle ─── */
+.theme-toggle {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  box-shadow: var(--glass-shadow);
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+.theme-toggle:hover { transform: scale(1.08); background: var(--glass-bg-hover); }
+.theme-toggle svg { width: 16px; height: 16px; }
+html:not(.light) .icon-sun { display: block; }
+html:not(.light) .icon-moon { display: none; }
+html.light .icon-sun { display: none; }
+html.light .icon-moon { display: block; }
+
+.theme-toggle-mobile {
+  display: none;
+  position: fixed;
+  bottom: 20px; right: 20px;
+  z-index: 200;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glass-shadow-lg);
+  color: var(--text-primary);
+  transition: all var(--transition);
+}
+.theme-toggle-mobile:hover { transform: scale(1.08); background: var(--glass-bg-hover); }
+.theme-toggle-mobile svg { width: 20px; height: 20px; }
+@media (max-width: 640px) {
+  .theme-toggle-mobile { display: inline-flex; }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 640px) {
+  .hero { padding: 16px 0 8px; }
+  .hero h1 { font-size: 20px; }
+  .stats-ribbon { display: none; }
+  .filter-bar { border-radius: var(--radius-lg); top: 8px; }
+  .filter-row { flex-direction: column; }
+  .filter-row .search-box { min-width: 100%; }
+  .filter-row .filters-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-row .filters-scroll::-webkit-scrollbar { display: none; }
+  .filter-row .filters-scroll .filter-select { flex: 0 0 auto; }
+  .filter-row .filters-scroll .filter-select select { width: auto; min-width: 160px; white-space: nowrap; }
+  .exercise-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .exercise-grid.list-view .exercise-card { grid-template-columns: 100px 1fr; }
+  .modal { max-height: 90vh; border-radius: var(--radius-lg); }
+  .modal-content { padding: 20px 24px 28px; }
+  .modal-content h2 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Theme toggle (mobile floating) -->
+<button class="theme-toggle-mobile" id="themeToggleMobile" aria-label="Переключить тему">
+  <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+
+<!-- Ambient background -->
+<div class="ambient">
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+</div>
+
+<div class="shell">
+  <!-- Hero -->
+  <header class="hero">
+    <h1>Упражнения</h1>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-ribbon" id="stats"></div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <div class="filter-row">
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Поиск упражнений…" autocomplete="off">
+      </div>
+      <div class="filters-scroll">
+        <div class="filter-select">
+          <select id="categoryFilter"><option value="">Все группы мышц</option></select>
+        </div>
+        <div class="filter-select">
+          <select id="equipmentFilter"><option value="">Все снаряды</option></select>
+        </div>
+        <div class="filter-select">
+          <select id="targetFilter"><option value="">Все целевые мышцы</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="active-filters" id="activeFilters"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-info">
+    <span class="results-count" id="resultsCount"></span>
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="grid" title="Сетка">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="view-btn" data-view="list" title="Список">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <div class="exercise-grid" id="exerciseGrid"></div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+
+  <footer class="app-footer">
+    Данные и медиа из <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank">hasaneyldrm/exercises-dataset</a>.
+    Медиа &copy; <a href="https://gymvisual.com/" target="_blank">Gym visual</a>.
+  </footer>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header" id="modalHeader">
+      <button class="modal-close" id="modalClose" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<script src="names-ru.js"></script>
+<script>
+const DATA_URL = 'exercises.json';
+const BASE_URL = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/';
+const PER_PAGE = 48;
+
+const LANG_LABELS = { en:'English', es:'Español', it:'Italiano', tr:'Türkçe', ru:'Русский', zh:'中文', hi:'हिन्दी', pl:'Polski', ko:'한국어' };
+const LANG_FLAGS = { en:'🇬🇧', es:'🇪🇸', it:'🇮🇹', tr:'🇹🇷', ru:'🇷🇺', zh:'🇨🇳', hi:'🇮🇳', pl:'🇵🇱', ko:'🇰🇷' };
+
+let allExercises = [];
+let filtered = [];
+let currentPage = 1;
+let currentView = 'grid';
+let currentLang = 'ru';
+let currentExercise = null;
+
+// ── Russian translations for categories, targets, equipment ──
+const CATEGORY_RU = {
+  'waist':'Талия','upper legs':'Верхняя часть ног','upper arms':'Верхняя часть рук',
+  'back':'Спина','chest':'Грудь','shoulders':'Плечи',
+  'lower legs':'Нижняя часть ног','lower arms':'Нижняя часть рук',
+  'cardio':'Кардио','neck':'Шея'
+};
+const TARGET_RU = {
+  'abs':'Пресс','quads':'Квадрицепсы','biceps':'Бицепс','triceps':'Трицепс',
+  'lats':'Широчайшие','delts':'Дельты','glutes':'Ягодицы',
+  'hamstrings':'Задняя поверхность бедра','pectorals':'Грудные',
+  'calves':'Икры','forearms':'Предплечья','traps':'Трапеции',
+  'obliques':'Косые мышцы','hip flexors':'Сгибатели бедра',
+  'lower back':'Низ спины','upper back':'Верх спины',
+  'rhomboids':'Ромбовидные','rotator cuff':'Вращательная манжета',
+  'abductors':'Отводящие мышцы','adductors':'Приводящие мышцы',
+  'levator scapulae':'Леватор лопатки','tibilias anterior':'Передняя большеберцовая',
+  'spine':'Позвоночник','knee':'Колено','ankle':'Голеностоп','wrist':'Запястье',
+  'waist':'Талия','entire body':'Всё тело','cardio':'Кардио','neck':'Шея',
+  'cardiovascular system':'Сердечно-сосудистая система',
+  'serratus anterior':'Передняя зубчатая'
+};
+const EQUIPMENT_RU = {
+  'body weight':'Без снарядов','dumbbell':'Гантели','barbell':'Штанга',
+  'cable':'Трос','leverage machine':'Блоковый тренажёр','band':'Эспандер',
+  'smith machine':'Смит-машина','kettlebell':'Гиря','weighted':'С утяжелением',
+  'stability ball':'Фитбол','ez barbell':'EZ-штанга','other':'Другое',
+  'assisted':'С помощью','bosu ball':'Bosu-мяч',
+  'elliptical machine':'Эллиптический тренажёр','hammer':'Хаммер',
+  'medicine ball':'Медицинский мяч','olympic barbell':'Олимпийская штанга',
+  'resistance band':'Резиновая лента','roller':'Ролик',
+  'rope':'Верёвка','skierg machine':'СкиЭрг',
+  'sled machine':'Тренажёр-санки','stationary bike':'Велотренажёр',
+  'stepmill machine':'Степмилл','tire':'Шина',
+  'trap bar':'Трапеция-бар','upper body ergometer':'Эргометр верхней части тела',
+  'wheel roller':'Колесо-ролик'
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// ── Load data ──
+async function loadData() {
+  try {
+    const res = await fetch(DATA_URL);
+    if (!res.ok) throw new Error('Failed to fetch');
+    allExercises = await res.json();
+  } catch (e) {
+    document.getElementById('exerciseGrid').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">&#9888;</div>
+        <h3>Не удалось загрузить данные</h3>
+        <p>Проверьте подключение к интернету и обновите страницу.</p>
+      </div>`;
+    return;
+  }
+  buildFilters();
+  filtered = [...allExercises];
+  updateStats();
+  render();
+}
+
+function buildFilters() {
+  const cats = [...new Set(allExercises.map(e => e.category))].sort();
+  const equips = [...new Set(allExercises.map(e => e.equipment))].sort();
+  const targets = [...new Set(allExercises.map(e => e.target))].sort();
+
+  cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = trCategory(c); $('#categoryFilter').appendChild(o); });
+  equips.forEach(e => { const o = document.createElement('option'); o.value = e; o.textContent = trEquipment(e); $('#equipmentFilter').appendChild(o); });
+  targets.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = trTarget(t); $('#targetFilter').appendChild(o); });
+}
+
+function updateStats() {
+  const cats = new Set(allExercises.map(e => e.category)).size;
+  const equips = new Set(allExercises.map(e => e.equipment)).size;
+  $('#stats').innerHTML = `
+    <div class="stat-chip"><span class="num">${allExercises.length.toLocaleString()}</span> Упражнений</div>
+    <div class="stat-chip"><span class="num">${cats}</span> Групп мышц</div>
+    <div class="stat-chip"><span class="num">${equips}</span> Типов снарядов</div>
+    <div class="stat-chip"><span class="num">9</span> Языков</div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+      <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  `;
+  $('#themeToggle').addEventListener('click', toggleTheme);
+}
+
+// ── Filtering ──
+function applyFilters() {
+  const q = $('#searchInput').value.toLowerCase().trim();
+  const cat = $('#categoryFilter').value;
+  const eq = $('#equipmentFilter').value;
+  const tgt = $('#targetFilter').value;
+
+  filtered = allExercises.filter(ex => {
+    if (q) {
+      const matchEn = ex.name.toLowerCase().includes(q) || ex.category.toLowerCase().includes(q) || ex.target.toLowerCase().includes(q) || ex.equipment.toLowerCase().includes(q);
+      const matchRu = trName(ex.name).toLowerCase().includes(q) || trCategory(ex.category).toLowerCase().includes(q) || trTarget(ex.target).toLowerCase().includes(q) || trEquipment(ex.equipment).toLowerCase().includes(q);
+      if (!matchEn && !matchRu) return false;
+    }
+    if (cat && ex.category !== cat) return false;
+    if (eq && ex.equipment !== eq) return false;
+    if (tgt && ex.target !== tgt) return false;
+    return true;
+  });
+
+  currentPage = 1;
+  renderActiveFilters();
+  render();
+}
+
+function renderActiveFilters() {
+  const tags = [];
+  const cat = $('#categoryFilter').value;
+  const eq = $('#equipmentFilter').value;
+  const tgt = $('#targetFilter').value;
+  const q = $('#searchInput').value.trim();
+
+  if (q) tags.push({ label: `"${q}"`, clear: () => { $('#searchInput').value = ''; applyFilters(); } });
+  if (cat) tags.push({ label: trCategory(cat), clear: () => { $('#categoryFilter').value = ''; applyFilters(); } });
+  if (eq) tags.push({ label: trEquipment(eq), clear: () => { $('#equipmentFilter').value = ''; applyFilters(); } });
+  if (tgt) tags.push({ label: trTarget(tgt), clear: () => { $('#targetFilter').value = ''; applyFilters(); } });
+
+  const container = $('#activeFilters');
+  container.innerHTML = '';
+  tags.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-tag';
+    btn.innerHTML = `${t.label} <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>`;
+    btn.onclick = t.clear;
+    container.appendChild(btn);
+  });
+}
+
+// ── Render ──
+function render() {
+  const grid = $('#exerciseGrid');
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / PER_PAGE);
+  const start = (currentPage - 1) * PER_PAGE;
+  const page = filtered.slice(start, start + PER_PAGE);
+
+  $('#resultsCount').innerHTML = `Показано <strong>${Math.min(start + 1, total)}–${Math.min(start + PER_PAGE, total)}</strong> из <strong>${total.toLocaleString()}</strong>`;
+
+  if (page.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">&#128270;</div>
+        <h3>Упражнения не найдены</h3>
+        <p>Попробуйте изменить поисковый запрос или фильтры.</p>
+      </div>`;
+    $('#pagination').innerHTML = '';
+    return;
+  }
+
+  grid.className = currentView === 'list' ? 'exercise-grid list-view' : 'exercise-grid';
+  grid.innerHTML = page.map((ex, i) => {
+    const imgSrc = ex.gif_url ? BASE_URL + ex.gif_url : (ex.image ? BASE_URL + ex.image : '');
+    return `
+    <div class="exercise-card" style="animation-delay:${i * 30}ms" onclick='openModal(${JSON.stringify(ex.id).replace(/'/g, "&#39;")})'>
+      <div class="card-media">
+        <img src="${imgSrc}" alt="${esc(ex.name)}" loading="lazy">
+        <div class="card-badge">${esc(trCategory(ex.category))}</div>
+      </div>
+      <div class="card-body">
+        <h3>${esc(trName(ex.name))}</h3>
+        <div class="card-meta">
+          <span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 6v6l4 2"/></svg>${esc(trTarget(ex.target))}</span>
+          <span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085"/></svg>${esc(trEquipment(ex.equipment))}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+  const el = $('#pagination');
+  if (totalPages <= 1) { el.innerHTML = ''; return; }
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg></button>`;
+
+  const pages = getPageNumbers(currentPage, totalPages);
+  pages.forEach(p => {
+    if (p === '...') {
+      html += `<span class="page-btn" style="cursor:default;border:none;background:none;box-shadow:none">…</span>`;
+    } else {
+      html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
+    }
+  });
+
+  html += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></button>`;
+  el.innerHTML = html;
+}
+
+function getPageNumbers(current, total) {
+  if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+  const pages = [];
+  if (current <= 4) {
+    for (let i = 1; i <= 5; i++) pages.push(i);
+    pages.push('...', total);
+  } else if (current >= total - 3) {
+    pages.push(1, '...');
+    for (let i = total - 4; i <= total; i++) pages.push(i);
+  } else {
+    pages.push(1, '...', current - 1, current, current + 1, '...', total);
+  }
+  return pages;
+}
+
+function goPage(p) {
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Modal ──
+function openModal(id) {
+  const ex = allExercises.find(e => e.id === id);
+  if (!ex) return;
+  currentExercise = ex;
+  currentLang = 'ru';
+
+  const imgSrc = ex.gif_url ? BASE_URL + ex.gif_url : (ex.image ? BASE_URL + ex.image : '');
+  $('#modalHeader').innerHTML = `
+    <img src="${imgSrc}" alt="${esc(ex.name)}">
+    <button class="modal-close" id="modalClose" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>`;
+
+  renderModalContent();
+  $('#modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  $('#modalClose').onclick = closeModal;
+  $('#modalOverlay').onclick = e => { if (e.target === $('#modalOverlay')) closeModal(); };
+}
+
+function renderModalContent() {
+  const ex = currentExercise;
+  const steps = ex.instruction_steps?.[currentLang];
+  const instruction = ex.instructions?.[currentLang] || '';
+
+  let langTabs = Object.keys(LANG_LABELS).map(lang =>
+    `<button class="lang-tab ${lang === currentLang ? 'active' : ''}" onclick="switchLang('${lang}')">${LANG_FLAGS[lang]} ${LANG_LABELS[lang]}</button>`
+  ).join('');
+
+  let instructionsHtml = '';
+  if (steps && steps.length > 0) {
+    instructionsHtml = `<ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
+  } else if (instruction) {
+    instructionsHtml = `<p>${esc(instruction)}</p>`;
+  } else {
+    instructionsHtml = `<p style="color:var(--text-tertiary)">Инструкции недоступны на этом языке.</p>`;
+  }
+
+  let secondary = '';
+  if (ex.secondary_muscles?.length) {
+    secondary = `<div style="margin-top:12px;font-size:13px;color:var(--text-secondary)"><strong>Вспомогательные мышцы:</strong> ${ex.secondary_muscles.map(esc).join(', ')}</div>`;
+  }
+
+  $('#modalContent').innerHTML = `
+    <h2>${esc(trName(ex.name))}</h2>
+    <div class="modal-tags">
+      <span class="modal-tag equipment">${esc(trEquipment(ex.equipment))}</span>
+      <span class="modal-tag target">${esc(trTarget(ex.target))}</span>
+      <span class="modal-tag category">${esc(trCategory(ex.category))}</span>
+    </div>
+    <div class="lang-tabs">${langTabs}</div>
+    <div class="instructions-text">${instructionsHtml}</div>
+    ${secondary}
+  `;
+}
+
+function switchLang(lang) {
+  currentLang = lang;
+  renderModalContent();
+}
+
+function closeModal() {
+  $('#modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  currentExercise = null;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── View toggle ──
+$$('.view-btn').forEach(btn => {
+  btn.onclick = () => {
+    $$('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    render();
+  };
+});
+
+// ── Event listeners ──
+let debounceTimer;
+$('#searchInput').addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(applyFilters, 200);
+});
+$('#categoryFilter').addEventListener('change', applyFilters);
+$('#equipmentFilter').addEventListener('change', applyFilters);
+$('#targetFilter').addEventListener('change', applyFilters);
+
+// ── Helpers ──
+function capitalize(s) { return s.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '); }
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function trCategory(s) { return CATEGORY_RU[s] || capitalize(s); }
+function trTarget(s) { return TARGET_RU[s] || capitalize(s); }
+function trEquipment(s) { return EQUIPMENT_RU[s] || capitalize(s); }
+function trName(s) { return (typeof NAME_RU !== 'undefined' && NAME_RU[s]) || s; }
+
+// ── Theme toggle ──
+function toggleTheme() {
+  document.documentElement.classList.toggle('light');
+  localStorage.setItem('theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+}
+// Restore saved theme (default: dark)
+if (localStorage.getItem('theme') === 'light') {
+  document.documentElement.classList.add('light');
+}
+document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+// ── Init ──
+loadData();
+</script>
+</body>
+</html>
